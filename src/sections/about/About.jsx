@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import './About.css';
 import CautionTape from '../../components/caution-tape/CautionTape';
 import GlareHover from '../../components/ui/GlareHover';
+import ScrollReveal from '../../components/ScrollReveal/ScrollReveal';
 
 // Import tool icons from assets
 import photoshopIcon from '../../assets/photoshop.svg';
@@ -23,6 +24,32 @@ export default function About() {
     { name: 'Android Studio', category: 'Android Apps', icon: androidStudioIcon, mastery: 76, workflow: 82, creativity: 79 },
     { name: 'GitHub', category: 'Version Control', icon: githubIcon, mastery: 84, workflow: 92, creativity: 74 },
     { name: 'VS Code', category: 'Code Editor', icon: vsCodeIcon, mastery: 93, workflow: 96, creativity: 86 }
+  ];
+
+  const editorialSections = [
+    {
+      number: '01',
+      title: 'How I think',
+      body: "I'm Aryan Verma, a Product Designer focused on creating digital experiences that feel intuitive, useful and meaningful. I believe good design starts with understanding people, not decorating screens.",
+    },
+    {
+      number: '02',
+      title: 'What I do',
+      body: 'From product research and UX architecture to UI design, interaction design and branding, I enjoy working across different stages of the product journey.',
+    },
+    {
+      number: '03',
+      title: 'How I work',
+      body: 'I enjoy exploring ideas, experimenting with technology and collaborating with teams to turn complex problems into simple experiences.',
+    },
+  ];
+
+  const disciplines = [
+    'PRODUCT DESIGN',
+    'UX',
+    'INTERACTION',
+    'BRANDING',
+    'FRONTEND',
   ];
 
   const [animate, setAnimate] = useState(false);
@@ -52,13 +79,61 @@ export default function About() {
           <h2 className="about-title">ABOUT ME</h2>
 
           <h3 className="about-tagline">
-            Always learning new things and growing, sticking to one thing is not my niche
+            I don't stick to one discipline. I follow problems, explore ideas and build solutions.
           </h3>
 
-          <div className="about-description">
-            <p>
-              I'm Aryan Verma, a <strong>UI/UX Designer</strong> who cares more about how a product feels to use than how it looks in a single screenshot. My process starts with the actual problem a user is facing, not the visual style, and works backward from there into layouts, flows, and interactions that feel obvious in hindsight even when they took several rounds to get right. I spend most of my time thinking about hierarchy, spacing, motion, and the small interaction details that decide whether an interface feels effortless or just looks good in isolation. Across the projects I've worked on, from dual sided marketplaces to dating apps to agritech platforms, the common thread has always been designing for real constraints, low digital literacy, trust gaps, cluttered information, rather than designing in a vacuum. I also know my way around frontend development, with React for web and Kotlin for native Android, which means I can prototype an idea quickly or take a design all the way to a working build when a project needs that, instead of stopping at the handoff.
-            </p>
+          <div className="about-divider" aria-hidden="true" />
+
+          <div className="about-editorial-list">
+            {editorialSections.map((section) => (
+              <article className="about-editorial-item" key={section.number}>
+                <h4 className="about-editorial-heading">
+                  <span className="about-editorial-number">{section.number}</span>
+                  <span className="about-editorial-dash" aria-hidden="true">
+                    —
+                  </span>
+                  <span className="about-editorial-label">{section.title}</span>
+                </h4>
+                <div className="about-editorial-body">
+                  <ScrollReveal
+                    highlightColor={null}
+                    mode="scrub"
+                    splitBy="words"
+                    effect="fade"
+                    stagger={0.05}
+                    duration={0.8}
+                    smoothing={0}
+                    baseOpacity={0.1}
+                    baseRotation={3}
+                    baseOffset={0}
+                    enableBlur={true}
+                    blurStrength={4}
+                    containerClassName="about-scroll-reveal"
+                    textClassName="about-scroll-reveal-text"
+                  >
+                    {section.body}
+                  </ScrollReveal>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="about-divider" aria-hidden="true" />
+
+          <div className="about-editorial-footer">
+            <ul className="about-disciplines" aria-label="Design disciplines">
+              {disciplines.map((item, idx) => (
+                <React.Fragment key={item}>
+                  <li className="about-discipline-item">{item}</li>
+                  {idx < disciplines.length - 1 && (
+                    <li className="about-discipline-sep" aria-hidden="true">
+                      ·
+                    </li>
+                  )}
+                </React.Fragment>
+              ))}
+            </ul>
+            <span className="about-footer-note">Curious by default</span>
           </div>
         </div>
 

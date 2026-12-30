@@ -1,22 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './Hero.css';
 import CautionTape from '../../components/caution-tape/CautionTape';
+import HeroAvatar from '../../components/hero-avatar/HeroAvatar';
 import FuzzyText from '../../components/ui/FuzzyText';
 import SemiCircleSvg from './semi-circle.svg';
 import JackCardSvg from './Jack Card 1.svg';
 import RotatingText from '../../components/rotating-text/RotatingText';
-import { playBulbFlickerSound, playTypewriterKey, playQuoteWhoosh } from '../../utils/audioManager';
+import TechText from '../../components/TechText/TechText';
+import { playBulbFlickerSound, playQuoteWhoosh } from '../../utils/audioManager';
 
 export default function Hero({ isRevealed }) {
   const words = ["Curiosity", "Late Nights", "Bad Wifi", "One More Tweak"];
   const [cardActive, setCardActive] = useState(false);
 
-  const nameText = "ARYAN VERMA";
-  const [typedName, setTypedName] = useState("");
   const [isTypingFinished, setIsTypingFinished] = useState(false);
   const [startTyping, setStartTyping] = useState(false);
+  const [avatarExpression, setAvatarExpression] = useState('default');
+  const expressionTimerRef = useRef(null);
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+
+  const scheduleExpression = useCallback((nextExpression, delay = 100) => {
+    if (expressionTimerRef.current) clearTimeout(expressionTimerRef.current);
+    expressionTimerRef.current = setTimeout(() => {
+      setAvatarExpression(nextExpression);
+    }, delay);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (expressionTimerRef.current) clearTimeout(expressionTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -46,33 +61,20 @@ export default function Hero({ isRevealed }) {
     };
   }, [isRevealed]);
 
-  // Character by character typing effect
+  // Enable RotatingText once bulb flicker finishes (1.5s)
   useEffect(() => {
     if (!startTyping) return;
-
-    let currentIdx = 0;
-    const interval = setInterval(() => {
-      if (currentIdx <= nameText.length) {
-        setTypedName(nameText.slice(0, currentIdx));
-
-        // Play click sound for each character
-        if (currentIdx > 0 && currentIdx <= nameText.length) {
-          playTypewriterKey();
-        }
-        currentIdx++;
-      } else {
-        clearInterval(interval);
-        setIsTypingFinished(true);
-      }
-    }, 110); // ~110ms per character
-
-    return () => clearInterval(interval);
+    setIsTypingFinished(true);
   }, [startTyping]);
 
 
 
   return (
-    <section id="home" className={`hero-section ${isRevealed ? 'revealed' : ''}`}>
+    <section
+      id="home"
+      className={`hero-section ${isRevealed ? 'revealed' : ''}`}
+      onMouseLeave={() => scheduleExpression('default', 120)}
+    >
       {/* Dark background semicircle framing the hero section
       <img
         src={SemiCircleSvg}
@@ -88,11 +90,37 @@ export default function Hero({ isRevealed }) {
           <div className="hero-intro-text">Hi, I'm</div>
 
           {/* Name Box with Figma selection border & handles */}
-          <div className="hero-name-box figma-select">
-            <h1 className="hero-display-name">
-              {typedName}
-              <span className={`hero-cursor ${isTypingFinished ? 'blinking' : ''}`}>|</span>
-            </h1>
+          <div
+            className="hero-name-box figma-select"
+            onMouseEnter={() => scheduleExpression('curious', 80)}
+            onMouseLeave={() => scheduleExpression('default', 120)}
+          >
+            <div className="hero-name">
+              <TechText
+                text="ARYAN VERMA"
+                fontFamily="'Teko', sans-serif"
+                fontWeight={600}
+                fontSize={150}
+                letterSpacing={-0.05}
+                color="#FFFFFF"
+                accentColor="#FFFFFF"
+                align="center"
+                reveal="letter"
+                dashLength={4}
+                dashGap={2}
+                strokeWidth={1.5}
+                specks={15}
+                selection={false}
+                labels={false}
+                draggable={false}
+                clickKick
+                intro="none"
+                introDuration={2}
+                guides={false}
+                sweep={true}
+                speed={1}
+              />
+            </div>
 
             {/* 4 corner Figma-style handles */}
             <div className="figma-handle top-left"></div>
@@ -103,7 +131,13 @@ export default function Hero({ isRevealed }) {
 
           {/* Headline and rotating word (stacked) */}
           <div className="hero-headline-group">
-            <div className="hero-accent-lead">A Designer Driven by</div>
+            <div
+              className="hero-accent-lead"
+              onMouseEnter={() => scheduleExpression('happy', 80)}
+              onMouseLeave={() => scheduleExpression('default', 120)}
+            >
+              A Designer Driven by
+            </div>
 
             <div className="word-rotator-wrapper">
               {isTypingFinished && (
@@ -122,7 +156,11 @@ export default function Hero({ isRevealed }) {
               )}
             </div>
 
-            <div className="hero-spec-motto">
+            <div
+              className="hero-spec-motto"
+              onMouseEnter={() => scheduleExpression('happy', 80)}
+              onMouseLeave={() => scheduleExpression('default', 120)}
+            >
               {/* "Jack of All Trade" triggers the 3D flipping card popup */}
               <span
                 className="inline-card-trigger"
@@ -207,8 +245,11 @@ export default function Hero({ isRevealed }) {
         </div>
       </div>
 
-      {/* Layered Cyberpunk Caution Tapes at the bottom of the section */}
-      <CautionTape />
+      {/* Layered interactive avatar positioned behind the caution tape */}
+      <HeroAvatar isRevealed={isRevealed} expression={avatarExpression} />
+
+      {/* Layered Editorial Caution Tapes at the bottom of the section */}
+      <CautionTape variant="editorial" />
     </section>
   );
 }
