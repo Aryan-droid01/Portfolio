@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import './About.css';
 import CautionTape from '../../components/caution-tape/CautionTape';
 import GlareHover from '../../components/ui/GlareHover';
@@ -56,19 +57,40 @@ export default function About() {
   const sectionRef = useRef(null);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return undefined;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setAnimate(true);
+          ScrollTrigger.refresh();
           observer.disconnect();
         }
       },
       { threshold: 0.1 }
     );
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-    return () => observer.disconnect();
+    observer.observe(el);
+
+    // Refresh GSAP ScrollTrigger as soon as the hero wrapper switches from
+    // `display: none` to `display: block` (after the chain reveal or closing
+    // a case study) so all three ScrollReveal instances measure real heights.
+    let refreshRaf = 0;
+    const scheduleRefresh = () => {
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      refreshRaf = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+    };
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleRefresh) : null;
+    ro?.observe(el);
+
+    return () => {
+      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      ro?.disconnect();
+      observer.disconnect();
+    };
   }, []);
 
   return (
